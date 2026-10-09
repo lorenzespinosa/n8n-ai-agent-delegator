@@ -28,5 +28,5 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - README shell with multi-agent architecture diagram
 - Tiered naming convention: 0000 (orchestrator), 1xxx (agents), 9000 (monitoring)
 - Error handling referenced from n8n-error-handling-pattern
-- Legal ops integration referenced from n8n-legal-ops-templates
+- Legal ops examples referenced from n8n-legal-ops-templates (historical reference only; no bundled integration)
 - Repository structure: `workflows/`, `payloads/`, `docs/`

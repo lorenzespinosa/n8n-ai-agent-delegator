@@ -41,7 +41,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o', messages: [{ role: 'system', content: 'You are an intent classifier for a legal operations assistant. Classify the user command into exactly one intent: email, calendar, research, content, or unknown. Respond with JSON: {\"intent\": \"<intent>\", \"confidence\": <0-1>, \"action\": \"<sub-action>\", \"reasoning\": \"<brief>\"}' }, { role: 'user', content: $json.command }], temperature: 0.1, response_format: { type: 'json_object' } }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o', messages: [{ role: 'system', content: 'You are an intent classifier for a business operations assistant. Classify the user command into exactly one intent: email, calendar, research, content, or unknown. Respond with JSON: {\"intent\": \"<intent>\", \"confidence\": <0-1>, \"action\": \"<sub-action>\", \"reasoning\": \"<brief>\"}' }, { role: 'user', content: $json.command }], temperature: 0.1, response_format: { type: 'json_object' } }) }}",
         "options": {
           "timeout": 30000
         }

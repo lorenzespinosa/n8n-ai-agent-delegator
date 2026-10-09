@@ -41,7 +41,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ query: $json.search_query, num_results: 10, search_type: 'legal', filters: { jurisdiction: $json.parameters?.jurisdiction || '', year: $json.parameters?.year || '' } }) }}",
+        "jsonBody": "={{ JSON.stringify({ query: $json.search_query, num_results: 10, search_type: 'general', filters: { jurisdiction: $json.parameters?.jurisdiction || '', year: $json.parameters?.year || '' } }) }}",
         "options": { "timeout": 30000 }
       }
     },
@@ -71,7 +71,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o', messages: [{ role: 'system', content: 'You are a legal research assistant at a criminal defense firm. Synthesize search results into a clear, cited summary. Always note limitations and gaps. Return JSON: {\"summary\": \"...\", \"key_findings\": [], \"citations\": [{\"title\": \"...\", \"url\": \"...\", \"relevance\": \"...\"}], \"gaps\": [], \"confidence_assessment\": \"high|medium|low\", \"confidence_score\": 0.0-1.0}' }, { role: 'user', content: `Research query: ${$json.command}\\n\\nSearch results:\\n${JSON.stringify($json.results, null, 2)}` }], temperature: 0.2, response_format: { type: 'json_object' } }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o', messages: [{ role: 'system', content: 'You are a research assistant. Synthesize search results into a clear, cited summary. Always note limitations and gaps. Return JSON: {\"summary\": \"...\", \"key_findings\": [], \"citations\": [{\"title\": \"...\", \"url\": \"...\", \"relevance\": \"...\"}], \"gaps\": [], \"confidence_assessment\": \"high|medium|low\", \"confidence_score\": 0.0-1.0}' }, { role: 'user', content: `Research query: ${$json.command}\\n\\nSearch results:\\n${JSON.stringify($json.results, null, 2)}` }], temperature: 0.2, response_format: { type: 'json_object' } }) }}",
         "options": { "timeout": 45000 }
       }
     },

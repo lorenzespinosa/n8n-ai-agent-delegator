@@ -97,7 +97,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o', messages: [{ role: 'system', content: 'You are a professional legal email drafter at a criminal defense law firm. Draft clear, professional emails. Return JSON: {\"subject\": \"...\", \"body\": \"...\", \"suggested_recipients\": [], \"tone\": \"professional\"}' }, { role: 'user', content: `Draft email: ${$json.command}. Context: ${JSON.stringify($json.parameters)}` }], temperature: 0.3, response_format: { type: 'json_object' } }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o', messages: [{ role: 'system', content: 'You are a professional business email drafting assistant. Draft clear, professional emails. Return JSON: {\"subject\": \"...\", \"body\": \"...\", \"suggested_recipients\": [], \"tone\": \"professional\"}' }, { role: 'user', content: `Draft email: ${$json.command}. Context: ${JSON.stringify($json.parameters)}` }], temperature: 0.3, response_format: { type: 'json_object' } }) }}",
         "options": { "timeout": 30000 }
       }
     },
@@ -125,7 +125,7 @@
         "url": "https://api.example.com/email/send",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ to: $json.parameters?.recipient || '', subject: $json.parameters?.subject || '', body: $json.parameters?.body || '', from: 'attorney@yourfirm.com' }) }}",
+        "jsonBody": "={{ JSON.stringify({ to: $json.parameters?.recipient || '', subject: $json.parameters?.subject || '', body: $json.parameters?.body || '', from: 'sender@example.com' }) }}",
         "options": { "timeout": 15000 }
       }
     },

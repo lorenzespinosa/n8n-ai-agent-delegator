@@ -1,10 +1,10 @@
 {
-  "command": "Draft an email to opposing counsel regarding the Rodriguez deposition schedule change to next Thursday at 2pm",
+  "command": "Draft an email to the project stakeholder about moving our review meeting to next Thursday at 2pm",
   "intent": "email",
   "action": "draft",
   "parameters": {
-    "recipient_context": "opposing counsel",
-    "subject_hint": "deposition schedule change",
+    "recipient_context": "project stakeholder",
+    "subject_hint": "review meeting schedule change",
     "key_details": "next Thursday at 2pm"
   }
 }

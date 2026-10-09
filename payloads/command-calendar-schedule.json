@@ -1,12 +1,12 @@
 {
-  "command": "Schedule a client meeting with David Chen tomorrow at 10am for 1 hour to discuss the arraignment",
+  "command": "Schedule a project kickoff meeting with Example Participant tomorrow at 10am for 1 hour",
   "intent": "calendar",
   "action": "schedule",
   "parameters": {
-    "attendee": "David Chen",
+    "attendee": "Example Participant",
     "date": "tomorrow",
     "time": "10:00 AM",
     "duration": "1 hour",
-    "topic": "arraignment discussion"
+    "topic": "project kickoff"
   }
 }

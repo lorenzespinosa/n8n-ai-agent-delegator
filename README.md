@@ -1,26 +1,25 @@
 # n8n-ai-agent-delegator
 
-> Multi-agent AI task delegation architecture for n8n — a central orchestrator routes natural-language commands to specialized agent workflows with confidence scoring and human-in-the-loop gates.
+> Example n8n workflows for request routing and specialist handlers. Approval points shown here are structural placeholders, not working blocking controls.
 
-**Tested on:** n8n v1.x.x | **License:** MIT | **Status:** Active
+**Format:** n8n workflow JSON | **License:** MIT | **Status:** Example code
 
 ---
 
 ## What It Does
 
-A production-grade multi-agent system built entirely in n8n:
+The repository contains example n8n workflows for:
 
 - **Central orchestrator** — classifies natural-language commands and routes to the right specialist agent
 - **Email agent** — draft, summarize, and (gated) send emails
 - **Calendar agent** — check availability, schedule/reschedule meetings
 - **Research agent** — web search synthesis with citations
 - **Confidence scoring** — every agent output includes a confidence score; low scores route to human review
-- **Human-in-the-loop** — write operations (send, create, reschedule) pass through an approval gate before execution
+- **Human review points** — diagrams mark where blocking approval must be implemented before a write action
 
 The orchestrator also defines a fifth `content` route, but no content agent ships in this repo yet — that switch branch is a placeholder for a future `1003-agent-content` workflow.
 
 Uses error handling patterns from [n8n-error-handling-pattern](https://github.com/lorenzespinosa/n8n-error-handling-pattern).
-Integrates with legal ops workflows from [n8n-legal-ops-templates](https://github.com/lorenzespinosa/n8n-legal-ops-templates).
 
 ## Architecture
 
@@ -37,7 +36,7 @@ flowchart TD
 
     CONF -->|"high confidence"| OUT["Output to User"]
     CONF -->|"low confidence"| HUMAN["Human Review Queue"]
-    CONF -->|"write operation"| APPROVE{"Human Approval Gate"}
+    CONF -->|"write operation"| APPROVE{"Approval placeholder"}
 
     APPROVE -->|"approved"| EXEC["Execute Action"]
     APPROVE -->|"rejected"| REVISE["Revise & Resubmit"]
@@ -83,15 +82,15 @@ A natural-language command sent to the orchestrator webhook:
 ```bash
 curl -X POST https://<your-n8n-host>/webhook/orchestrator \
   -H "Content-Type: application/json" \
-  -d '{ "command": "Research recent Florida DUI case law on breath test refusal penalties in 2024" }'
+  -d '{ "command": "Research guidance on reliable API error handling" }'
 ```
 
 How it flows through the system (matches `payloads/command-research.json`):
 
-1. **Extract Intent** — the Code node lowercases the command and keyword-matches `research`, `case law`, `look up` → `hint_intent: "research"` (keyword fallback if the AI call fails).
+1. **Extract Intent** — the Code node lowercases the command and keyword-matches terms such as `research` and `look up` → `hint_intent: "research"` (keyword fallback if the AI call fails).
 2. **OpenAI Classify** — returns `{ "intent": "research", "confidence": 0.9, "action": "search", "reasoning": "..." }`.
 3. **Route by Intent** — the Switch sends it to the Execute Research Agent branch.
-4. **Research agent** — builds the search query (appends `jurisdiction`/`year` from `parameters`), runs web search, and OpenAI synthesizes a cited answer.
+4. **Research agent** — builds the search query (optionally appends nonempty `jurisdiction`/`year` values from `parameters`), runs web search, and OpenAI synthesizes a cited answer.
 5. **Aggregate + Confidence Gate** — if composite confidence ≥ 0.70, the orchestrator responds `200` with the result; if < 0.70 it posts to the Slack human-review queue and responds `202 Accepted` (see `payloads/agent-response-low-confidence.json` for a sub-threshold example).
 
 Sample request/response payloads for email, calendar, and research live in [`payloads/`](./payloads).
@@ -103,10 +102,6 @@ Sample request/response payloads for email, calendar, and research live in [`pay
 | n8n | Full workflow JSON (importable) |
 | Make | `docs/make-equivalent.md` — orchestrator pattern guide |
 | Zapier | `docs/zapier-equivalent.md` — orchestrator pattern guide |
-
-## Business Impact
-
-*(Coming in v0.2.0 — task delegation time savings, accuracy metrics)*
 
 ## Contributing
 
@@ -126,7 +121,7 @@ git clone https://github.com/lorenzespinosa/n8n-ai-agent-delegator.git
 cd n8n-ai-agent-delegator
 
 # Import workflows into n8n (order matters)
-# 1. Import error handling patterns from n8n-error-handling-pattern
+# 1. Optionally review error-handling examples in n8n-error-handling-pattern
 # 2. Import the agent workflows (1000-1002) and 9000-monitor.json
 # 3. Import 0000-orchestrator.json last — it calls the agents via Execute Workflow
 # 4. Copy each agent's workflow ID into the matching Execute Workflow node in the orchestrator
@@ -136,16 +131,13 @@ cd n8n-ai-agent-delegator
 
 ## Related Projects
 
-- [n8n-error-handling-pattern](https://github.com/lorenzespinosa/n8n-error-handling-pattern) — Error handling sub-workflows imported by the orchestrator
-- [n8n-legal-ops-templates](https://github.com/lorenzespinosa/n8n-legal-ops-templates) — Legal ops workflows that integrate with the agent system
+- [n8n-error-handling-pattern](https://github.com/lorenzespinosa/n8n-error-handling-pattern) — Related n8n workflow examples; not a bundled integration
 
 ---
 
 <!-- hire-cta -->
-## 👋 Built by Lorenz Espinosa
+## About Lorenz
 
-I design and ship production automation for ops-heavy businesses — webhook-driven, AI-powered systems with validation, retries, and audit logging baked in. **50+ processes automated · $800K+ saved.**
+I'm Lorenz Espinosa, an IT systems and automation consultant. This repository is public example material, not a record of client systems or results.
 
-**Want something like this built for your team?**
-
-[![See more work](https://img.shields.io/badge/See%20more%20work-0d1117?style=flat-square&logo=github&logoColor=7aa2f7)](https://github.com/lorenzespinosa) &nbsp;[![Start a project](https://img.shields.io/badge/Start%20a%20project%20%E2%86%92-0d1117?style=for-the-badge&logo=gmail&logoColor=9ece6a)](mailto:renzespinosa13@gmail.com?subject=Automation%20project%20inquiry&body=Hi%20Lorenz%2C%0A%0AGoal%3A%0ASystems%2Ftools%20involved%3A%0ATimeline%3A%0A) &nbsp;[![Connect on LinkedIn](https://img.shields.io/badge/Connect-0d1117?style=flat-square&logo=linkedin&logoColor=7aa2f7)](https://www.linkedin.com/in/lorenz-leslie-espinosa/)
+For a general inquiry, please leave out client names, records and confidential details: [Email](mailto:renzespinosa13@gmail.com) · [Portfolio](https://lorenzespinosa.github.io/) · [LinkedIn](https://www.linkedin.com/in/lorenz-leslie-espinosa/).
