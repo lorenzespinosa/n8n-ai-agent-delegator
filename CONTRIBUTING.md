@@ -1,6 +1,6 @@
 # Contributing to n8n-ai-agent-delegator
 
-Thank you for contributing. This repo implements production-quality multi-agent AI task delegation patterns in n8n - contributions must meet the same quality bar.
+Thank you for contributing. This repo holds example n8n routing workflows. They are not production-ready. Contributions should keep them honest about what is and is not implemented.
 
 ## Before You Submit
 
