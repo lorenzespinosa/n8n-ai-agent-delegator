@@ -12,7 +12,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - README: concrete usage example tracing a research command from webhook through the confidence gate
 
 ### Changed
-- README: corrected import order — agents and monitor import first, orchestrator last (it references agents by workflow ID)
+- README now states that the approval nodes do not block sends or writes, lists what is not implemented, and shows the checks that were run.
+- README: corrected import order - agents and monitor import first, orchestrator last (it references agents by workflow ID)
 - README: clarified that the `content` route is an orchestrator placeholder with no shipped agent workflow
 
 ### Fixed

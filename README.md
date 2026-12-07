@@ -1,143 +1,93 @@
 # n8n-ai-agent-delegator
 
-> Example n8n workflows for request routing and specialist handlers. Approval points shown here are structural placeholders, not working blocking controls.
+Example n8n workflows that take a plain-language command, decide what kind of task it is, and hand it to a separate workflow for email, calendar or research work. The approval steps are placeholders that do not block anything. Review and test before use.
 
-**Format:** n8n workflow JSON | **License:** MIT | **Status:** Example code
+## Who it is for
 
----
-
-## What It Does
-
-The repository contains example n8n workflows for:
-
-- **Central orchestrator** — classifies natural-language commands and routes to the right specialist agent
-- **Email agent** — draft, summarize, and (gated) send emails
-- **Calendar agent** — check availability, schedule/reschedule meetings
-- **Research agent** — web search synthesis with citations
-- **Confidence scoring** — every agent output includes a confidence score; low scores route to human review
-- **Human review points** — diagrams mark where blocking approval must be implemented before a write action
-
-The orchestrator also defines a fifth `content` route, but no content agent ships in this repo yet — that switch branch is a placeholder for a future `1003-agent-content` workflow.
-
-Uses error handling patterns from [n8n-error-handling-pattern](https://github.com/lorenzespinosa/n8n-error-handling-pattern).
-
-## Architecture
-
-```mermaid
-flowchart TD
-    INPUT["Natural Language Input"] --> ORCH["0000-Orchestrator<br/>Intent Classification"]
-
-    ORCH --> |"email intent"| EMAIL["1000-Email Agent<br/>Draft · Send · Summarize"]
-    ORCH --> |"calendar intent"| CAL["1001-Calendar Agent<br/>Check · Schedule · Reschedule"]
-    ORCH --> |"research intent"| RES["1002-Research Agent<br/>Search · Q&A · Cite"]
-    EMAIL --> CONF{"9000-Monitor<br/>Confidence Score"}
-    CAL --> CONF
-    RES --> CONF
-
-    CONF -->|"high confidence"| OUT["Output to User"]
-    CONF -->|"low confidence"| HUMAN["Human Review Queue"]
-    CONF -->|"write operation"| APPROVE{"Approval placeholder"}
-
-    APPROVE -->|"approved"| EXEC["Execute Action"]
-    APPROVE -->|"rejected"| REVISE["Revise & Resubmit"]
-```
-
-> **Important:** The human approval gates in agent workflows are structural placeholders. In production, replace the Code nodes with n8n [Wait](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.wait/) or [Form](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.form/) nodes for actual blocking approval.
-
-## Agent Naming Convention
-
-| Tier | Prefix | Role | Example |
-|------|--------|------|---------|
-| Orchestrator | `0000` | Central controller, routing | `0000-orchestrator.json` |
-| Agents | `1xxx` | Specialist task execution | `1000-agent-email.json` |
-| Monitoring | `9xxx` | Scoring, logging, metrics | `9000-monitor.json` |
-
-## How to Import
-
-1. Download workflow JSONs from the `workflows/` directory
-2. Import the agents (`1000`–`1002`) and `9000-monitor` first, then the orchestrator last — the orchestrator references each agent by workflow ID via Execute Workflow nodes
-3. After import, paste each agent's workflow ID into the matching Execute Workflow node in `0000-orchestrator`
-4. Import error handling sub-workflows from [n8n-error-handling-pattern](https://github.com/lorenzespinosa/n8n-error-handling-pattern)
-5. Configure credential placeholders (documented per workflow) and replace placeholder URLs (`api.example.com`, Slack `PLACEHOLDER`, `SPREADSHEET_ID`)
-6. Set `active: true` only after testing with sample commands from `payloads/`
+n8n builders who want a worked example of one entry workflow routing requests to smaller task workflows, with a confidence score and a human review alert for uncertain results.
 
 ## Workflows
 
-Each agent is a standalone workflow with its own webhook entry point. The orchestrator calls them via Execute Workflow nodes (set the target workflow IDs after import).
+| File | Webhook path | What it does |
+|---|---|---|
+| `0000-orchestrator.json` | `POST /orchestrator` | Keyword hint, then a chat completions API call to classify the command, then a Switch to email, calendar, research, content or unknown. Results below 0.70 confidence go to a Slack review alert |
+| `1000-agent-email.json` | `POST /agent-email` | `draft` and `summarize` with the chat completions API. `send` passes a placeholder approval step and posts to `api.example.com` |
+| `1001-agent-calendar.json` | `POST /agent-calendar` | `check`, `schedule` and `reschedule` against the Google Calendar API, with placeholder approval steps before writes |
+| `1002-agent-research.json` | `POST /agent-research` | Web search through a placeholder search API, then a summary with citations |
+| `9000-monitor.json` | `POST /monitor` | Combined confidence score, Slack alert when low, audit row in Google Sheets |
 
-| File | Webhook path | Trigger | What it routes / does | Node & credential TYPES needed |
-|------|-------------|---------|-----------------------|--------------------------------|
-| `0000-orchestrator.json` | `POST /orchestrator` | Webhook | Keyword pre-classify → OpenAI intent classify → Switch routes to email / calendar / research / content / unknown → aggregate → confidence gate | Webhook, Code, HTTP Request (OpenAI chat completions, header-auth API key), Switch, IF, Execute Workflow, Respond to Webhook |
-| `1000-agent-email.json` | `POST /agent-email` | Webhook | Switch on action: `draft` (OpenAI), `send` (approval gate → HTTP placeholder), `summarize` (OpenAI) | Webhook, Code, Switch, HTTP Request (OpenAI + email send endpoint) |
-| `1001-agent-calendar.json` | `POST /agent-calendar` | Webhook | Switch on action: `check` / `schedule` / `reschedule` against a calendar API | Webhook, Code, Switch, HTTP Request (calendar API, e.g. Google Calendar) |
-| `1002-agent-research.json` | `POST /agent-research` | Webhook | Web search → OpenAI synthesizes findings with citations | Webhook, Code, HTTP Request (web search API + OpenAI) |
-| `9000-monitor.json` | `POST /monitor` | Webhook | Composite confidence score → IF threshold → Slack alert (low) + Google Sheets audit log | Webhook, Code, IF, HTTP Request (Slack incoming webhook + Google Sheets API) |
+Sample requests and responses are in `payloads/`. Make and Zapier notes are in `docs/`.
 
-All external HTTP Request nodes ship with `retryOnFail` enabled (3 tries, 2s backoff). OpenAI and other API calls use n8n's generic header-auth credential type — no keys are embedded in the JSON; placeholder URLs (`api.example.com`, `PLACEHOLDER`, `SPREADSHEET_ID`) must be replaced with your own.
+## What is implemented and what is not
 
-## Usage Example
+Implemented in the workflow files:
 
-A natural-language command sent to the orchestrator webhook:
+- Routing by intent, with a keyword fallback if the classification call fails.
+- A confidence threshold (0.70) that sends uncertain results to a Slack review alert and answers `202` instead of `200`.
+- `retryOnFail` (3 tries, 2 seconds apart) on external HTTP Request nodes.
+- All workflows ship inactive. No keys are stored in the files.
+
+Not implemented, add before use:
+
+- **Approval.** The "Human Approval" nodes are Code nodes that only add `approval_status: 'pending'` and pass straight on. As shipped, an email send or calendar write runs without anyone approving it. Replace them with a Wait or Form node and route on the answer.
+- **Content agent.** The orchestrator has a `content` route but no content workflow exists.
+- **Workflow IDs.** The Execute Workflow nodes need the IDs of your imported task workflows.
+- **Real endpoints.** `api.example.com`, the search API host, the Slack `PLACEHOLDER` URL and `SPREADSHEET_ID` must be replaced.
+- **Error workflow.** There is no error workflow. Failures after the retries stop the run.
+- **Testing.** The files were checked for valid JSON and placeholder values only. They were not imported or run in n8n here.
+
+## Prerequisites
+
+- An n8n instance (self-hosted or cloud)
+- An API key for a chat completions API. The request bodies are written for the OpenAI endpoint and the `gpt-4o` model name; change both if you use another provider
+- Google Calendar and Google Sheets access, a Slack incoming webhook, and a web search API
+
+## Quick start
+
+Check the files (these commands were run):
 
 ```bash
-curl -X POST https://<your-n8n-host>/webhook/orchestrator \
+git clone https://github.com/lorenzespinosa/n8n-ai-agent-delegator.git
+cd n8n-ai-agent-delegator
+for f in workflows/*.json payloads/*.json; do python3 -m json.tool "$f" > /dev/null || echo "Invalid JSON: $f"; done
+grep -n '"active": true' workflows/*.json || echo "all workflows inactive"
+```
+
+Expected: no "Invalid JSON" lines and `all workflows inactive`.
+
+Import into n8n (not run here):
+
+1. Import `1000` to `1002` and `9000-monitor.json` first.
+2. Import `0000-orchestrator.json` last and paste each task workflow ID into its Execute Workflow node.
+3. Create header-auth credentials for the APIs and attach them. Replace the placeholder URLs.
+4. Replace the placeholder approval nodes (see above).
+5. Test with the files in `payloads/` while the workflows are inactive, for example:
+
+```bash
+curl -X POST https://<your-n8n-host>/webhook-test/orchestrator \
   -H "Content-Type: application/json" \
   -d '{ "command": "Research guidance on reliable API error handling" }'
 ```
 
-How it flows through the system (matches `payloads/command-research.json`):
+## Safe use
 
-1. **Extract Intent** — the Code node lowercases the command and keyword-matches terms such as `research` and `look up` → `hint_intent: "research"` (keyword fallback if the AI call fails).
-2. **OpenAI Classify** — returns `{ "intent": "research", "confidence": 0.9, "action": "search", "reasoning": "..." }`.
-3. **Route by Intent** — the Switch sends it to the Execute Research Agent branch.
-4. **Research agent** — builds the search query (optionally appends nonempty `jurisdiction`/`year` values from `parameters`), runs web search, and OpenAI synthesizes a cited answer.
-5. **Aggregate + Confidence Gate** — if composite confidence ≥ 0.70, the orchestrator responds `200` with the result; if < 0.70 it posts to the Slack human-review queue and responds `202 Accepted` (see `payloads/agent-response-low-confidence.json` for a sub-threshold example).
+- Keep a person in the loop for every send or write. The shipped placeholders do not do this for you.
+- Commands, email text and calendar details are sent to the classification API. Check that this is allowed for your data.
+- Confidence scores come from the API's own answer. Treat them as a hint, not a guarantee.
+- Keep keys in n8n credentials, never in the workflow JSON.
 
-Sample request/response payloads for email, calendar, and research live in [`payloads/`](./payloads).
+## Running tests
 
-## Multi-Platform
+There is no test suite. CI (`.github/workflows/validate-json.yml`) checks on every push and pull request that each JSON file parses, that no file holds an API key, token or instance ID field, and that no workflow is active. The commands in the quick start run the same JSON and active checks locally.
 
-| Platform | Coverage |
-|----------|---------|
-| n8n | Full workflow JSON (importable) |
-| Make | `docs/make-equivalent.md` — orchestrator pattern guide |
-| Zapier | `docs/zapier-equivalent.md` — orchestrator pattern guide |
+## Related projects
 
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md). All contributions require confidence scoring and human-in-the-loop gates on write operations.
+- [n8n-error-handling-pattern](https://github.com/lorenzespinosa/n8n-error-handling-pattern): retry, fallback and dead-letter examples. Not wired into these files.
 
 ## License
 
-[MIT](./LICENSE) © 2025 Lorenz Espinosa
+MIT, see [LICENSE](LICENSE).
 
----
+## Need this built and supported?
 
-## Quick Start
-
-```bash
-# Clone and explore
-git clone https://github.com/lorenzespinosa/n8n-ai-agent-delegator.git
-cd n8n-ai-agent-delegator
-
-# Import workflows into n8n (order matters)
-# 1. Optionally review error-handling examples in n8n-error-handling-pattern
-# 2. Import the agent workflows (1000-1002) and 9000-monitor.json
-# 3. Import 0000-orchestrator.json last — it calls the agents via Execute Workflow
-# 4. Copy each agent's workflow ID into the matching Execute Workflow node in the orchestrator
-# 5. Configure OpenAI API credentials (generic header-auth) and replace placeholder URLs
-# 6. Test with sample commands from payloads/
-```
-
-## Related Projects
-
-- [n8n-error-handling-pattern](https://github.com/lorenzespinosa/n8n-error-handling-pattern) — Related n8n workflow examples; not a bundled integration
-
----
-
-<!-- hire-cta -->
-## About Lorenz
-
-I'm Lorenz Espinosa, an IT systems and automation consultant. This repository is public example material, not a record of client systems or results.
-
-For a general inquiry, please leave out client names, records and confidential details: [Email](mailto:renzespinosa13@gmail.com) · [Portfolio](https://lorenzespinosa.com/) · [LinkedIn](https://www.linkedin.com/in/lorenz-leslie-espinosa/).
+I set up and support automations like this for teams. See [lorenzespinosa.com](https://lorenzespinosa.com/).
