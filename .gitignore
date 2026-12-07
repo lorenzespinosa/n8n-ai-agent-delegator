@@ -2,7 +2,7 @@
 .n8n/
 *.n8n
 
-# Credentials — never commit
+# Credentials - never commit
 *credentials*.json
 *secret*
 .env

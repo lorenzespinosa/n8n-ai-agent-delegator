@@ -1,6 +1,6 @@
 # Contributing to n8n-ai-agent-delegator
 
-Thank you for contributing. This repo implements production-quality multi-agent AI task delegation patterns in n8n — contributions must meet the same quality bar.
+Thank you for contributing. This repo implements production-quality multi-agent AI task delegation patterns in n8n - contributions must meet the same quality bar.
 
 ## Before You Submit
 
@@ -15,16 +15,16 @@ Thank you for contributing. This repo implements production-quality multi-agent 
 
 ## Architecture Conventions
 
-- **0000-orchestrator** — Central controller, intent classification, routing
-- **1000-agent-email** — Email operations (draft, send, summarize)
-- **1001-agent-calendar** — Calendar operations (check, schedule, reschedule)
-- **1002-agent-research** — Web search, document Q&A
-- **1003-agent-content** — Content generation (drafts, social, summaries)
-- **9000-monitor** — Confidence scoring, audit logging, performance tracking
+- **0000-orchestrator** - Central controller, intent classification, routing
+- **1000-agent-email** - Email operations (draft, send, summarize)
+- **1001-agent-calendar** - Calendar operations (check, schedule, reschedule)
+- **1002-agent-research** - Web search, document Q&A
+- **1003-agent-content** - Content generation (drafts, social, summaries)
+- **9000-monitor** - Confidence scoring, audit logging, performance tracking
 
 ## Workflow JSON Standards
 
-- Use the `Code` node — not the deprecated `Function` node
+- Use the `Code` node - not the deprecated `Function` node
 - Pin `typeVersion` to the version you tested against
 - Set `active: false` in the root of the JSON
 - Strip instance-specific fields: `meta.instanceId`, root `id`
@@ -37,7 +37,7 @@ Thank you for contributing. This repo implements production-quality multi-agent 
 3. Add matching sample payloads in `payloads/` (input commands + output responses)
 4. Update `CHANGELOG.md` with your addition
 5. Run the pre-submit checklist above
-6. Open a PR — CI validates JSON syntax and checks for credentials
+6. Open a PR - CI validates JSON syntax and checks for credentials
 
 ## Reporting Issues
 

@@ -31,9 +31,9 @@ body:
       label: Agent tier
       description: Which tier does this belong to?
       options:
-        - 0000 — Orchestrator
-        - 1xxx — Specialist Agent
-        - 9xxx — Monitoring / Scoring
+        - 0000 - Orchestrator
+        - 1xxx - Specialist Agent
+        - 9xxx - Monitoring / Scoring
         - Not sure
     validations:
       required: true

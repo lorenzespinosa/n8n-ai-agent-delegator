@@ -9,17 +9,17 @@ The n8n agent delegator translates to Make using **linked scenarios** as the del
 ### Intent Classification
 
 1. **Webhook trigger** receives the natural-language command (same payload structure).
-2. **HTTP module** calls OpenAI for intent classification — identical API call, just configured in Make's HTTP module with JSON body.
+2. **HTTP module** calls OpenAI for intent classification - identical API call, just configured in Make's HTTP module with JSON body.
 3. **Router module** replaces the n8n Switch node. Each route has a filter condition matching the classified intent.
 
 ### Router Configuration
 
 Make's Router evaluates filters top-to-bottom, first match wins:
 
-- **Route 1 — Email:** Filter: `intent` equals `email` → calls email agent scenario
-- **Route 2 — Calendar:** Filter: `intent` equals `calendar` → calls calendar agent scenario
-- **Route 3 — Research:** Filter: `intent` equals `research` → calls research agent scenario
-- **Route 4 — Content:** Filter: `intent` equals `content` → calls content agent scenario
+- **Route 1 - Email:** Filter: `intent` equals `email` → calls email agent scenario
+- **Route 2 - Calendar:** Filter: `intent` equals `calendar` → calls calendar agent scenario
+- **Route 3 - Research:** Filter: `intent` equals `research` → calls research agent scenario
+- **Route 4 - Content:** Filter: `intent` equals `content` → calls content agent scenario
 - **Fallback route:** No filter (catches everything else) → human review path
 
 ### Agent Delegation via Scenario Calls
@@ -29,7 +29,7 @@ Two approaches for calling sub-scenarios:
 **Option A: Internal Webhooks**
 - Each agent scenario starts with a Custom Webhook trigger.
 - The orchestrator's Router routes hit an HTTP module that POSTs to the agent's webhook URL.
-- Limitation: asynchronous — the orchestrator won't wait for the agent's response inline.
+- Limitation: asynchronous - the orchestrator won't wait for the agent's response inline.
 
 **Option B: Make API + Run Scenario**
 - Use Make's own API (`POST /scenarios/{id}/run`) to trigger the agent scenario.
@@ -90,7 +90,7 @@ Agent Scenario (each)
 
 ## Limitations
 
-- No synchronous sub-scenario execution — requires the callback webhook pattern.
-- JavaScript module in Make has restricted `require()` — no external npm packages.
+- No synchronous sub-scenario execution - requires the callback webhook pattern.
+- JavaScript module in Make has restricted `require()` - no external npm packages.
 - Router filter expressions are less flexible than n8n's Switch with Code nodes.
-- Execution history is per-scenario, not unified — harder to trace a full command lifecycle without the audit sheet.
+- Execution history is per-scenario, not unified - harder to trace a full command lifecycle without the audit sheet.

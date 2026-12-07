@@ -42,8 +42,8 @@ Regardless of confidence score, ALL write operations require human approval:
 - Publishing content
 - Modifying records
 
-This is a hard gate — confidence scoring does not bypass it.
+This is a hard gate - confidence scoring does not bypass it.
 
 ## Tuning
 
-Adjust thresholds in the 9000-monitor workflow's Code node. The defaults above are conservative — increase the human review threshold (0.70) for higher-stakes environments like legal.
+Adjust thresholds in the 9000-monitor workflow's Code node. The defaults above are conservative - increase the human review threshold (0.70) for higher-stakes environments like legal.

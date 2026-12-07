@@ -46,6 +46,6 @@ body:
     id: context
     attributes:
       label: Additional context
-      description: Any other context — screenshots, logs, related issues.
+      description: Any other context - screenshots, logs, related issues.
     validations:
       required: false

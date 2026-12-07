@@ -8,8 +8,8 @@ Zapier's architecture maps less cleanly to the agent delegator pattern than n8n 
 
 ### Orchestrator Zap
 
-1. **Trigger: Webhooks by Zapier (Catch Hook)** — receives the natural-language command payload.
-2. **Action: Code by Zapier** — sends the command to OpenAI for classification.
+1. **Trigger: Webhooks by Zapier (Catch Hook)** - receives the natural-language command payload.
+2. **Action: Code by Zapier** - sends the command to OpenAI for classification.
 
 ```javascript
 // Code by Zapier step
@@ -42,23 +42,23 @@ output = [{
 }];
 ```
 
-3. **Paths** — branch by classified intent.
+3. **Paths** - branch by classified intent.
 
 ### Path Configuration
 
 Each Path has a condition rule:
 
-- **Path A — Email:** `intent` exactly matches `email`
-- **Path B — Calendar:** `intent` exactly matches `calendar`
-- **Path C — Research:** `intent` exactly matches `research`
-- **Path D — Content:** `intent` exactly matches `content`
+- **Path A - Email:** `intent` exactly matches `email`
+- **Path B - Calendar:** `intent` exactly matches `calendar`
+- **Path C - Research:** `intent` exactly matches `research`
+- **Path D - Content:** `intent` exactly matches `content`
 - **Default Path:** catches `unknown` and anything else
 
 ### Agent Delegation
 
 Within each Path, delegate to the agent Zap:
 
-- **Webhooks by Zapier (POST)** — sends the command + classification to the agent Zap's catch hook URL.
+- **Webhooks by Zapier (POST)** - sends the command + classification to the agent Zap's catch hook URL.
 - The agent Zap processes and POSTs results back to a second catch hook on the orchestrator.
 
 Alternatively, for simpler cases, put the entire agent logic inline within the Path (works for 3-4 step agents, breaks down for complex ones).
@@ -139,7 +139,7 @@ Zapier is the weakest fit for this pattern. Key constraints:
 
 If you must build this in Zapier:
 
-1. Keep agents simple — 3-4 steps max per agent Zap
+1. Keep agents simple - 3-4 steps max per agent Zap
 2. Use Code by Zapier for all AI calls and data transformation
 3. Use Zapier Tables as the human review queue
 4. Log everything to Google Sheets (same audit pattern as n8n version)
