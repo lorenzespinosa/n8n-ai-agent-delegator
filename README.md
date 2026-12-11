@@ -1,6 +1,8 @@
 # n8n-ai-agent-delegator
 
-Example n8n workflows that take a plain-language command, decide what kind of task it is, and hand it to a separate workflow for email, calendar or research work. The approval steps are placeholders that do not block anything. Review and test before use.
+A request to draft an email and a request to schedule a meeting can come through the same form. These n8n examples show how to send each request to a different workflow and flag uncertain decisions for review.
+
+Compare a [sample email request](payloads/command-email-draft.json) with the [routing workflow](workflows/0000-orchestrator.json). **The approval steps do not stop an action.** They only set a status. Implement and test a real approval step before connecting live accounts.
 
 ## Who it is for
 
@@ -88,6 +90,6 @@ There is no test suite. CI (`.github/workflows/validate-json.yml`) checks on eve
 
 MIT, see [LICENSE](LICENSE).
 
-## Need this built and supported?
+## Implementation and support
 
-I set up and support automations like this for teams. See [lorenzespinosa.com](https://lorenzespinosa.com/).
+[Discuss a similar workflow](https://lorenzespinosa.com/#final-h). Please leave out client names, matter details and confidential information.
