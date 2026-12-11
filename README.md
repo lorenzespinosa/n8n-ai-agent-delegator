@@ -60,12 +60,14 @@ Import into n8n (not run here):
 1. Import `1000` to `1002` and `9000-monitor.json` first.
 2. Import `0000-orchestrator.json` last and paste each task workflow ID into its Execute Workflow node.
 3. Create header-auth credentials for the APIs and attach them. Replace the placeholder URLs.
-4. Replace the placeholder approval nodes (see above).
-5. Test with the files in `payloads/` while the workflows are inactive, for example:
+4. Every Webhook node requires Header Auth. Create one Header Auth credential (for example header `X-Webhook-Token` with a long random value) and attach it to each Webhook node. Requests without the header get 403, so callers must send it.
+5. Replace the placeholder approval nodes (see above).
+6. Test with the files in `payloads/` while the workflows are inactive, for example:
 
 ```bash
 curl -X POST https://<your-n8n-host>/webhook-test/orchestrator \
   -H "Content-Type: application/json" \
+  -H "X-Webhook-Token: $N8N_WEBHOOK_TOKEN" \
   -d '{ "command": "Research guidance on reliable API error handling" }'
 ```
 

@@ -9,6 +9,7 @@
       "position": [240, 400],
       "parameters": {
         "path": "orchestrator",
+        "authentication": "headerAuth",
         "httpMethod": "POST",
         "responseMode": "responseNode",
         "options": {}
