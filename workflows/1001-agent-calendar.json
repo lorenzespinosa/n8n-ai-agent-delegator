@@ -9,6 +9,7 @@
       "position": [240, 400],
       "parameters": {
         "path": "agent-calendar",
+        "authentication": "headerAuth",
         "httpMethod": "POST",
         "responseMode": "lastNode",
         "options": {}

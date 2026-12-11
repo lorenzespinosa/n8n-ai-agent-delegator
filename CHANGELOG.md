@@ -6,6 +6,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Security
+- Every Webhook node now requires Header Auth. Before this, anyone who knew a webhook URL could read and change the calendar, send email, or write audit rows. Attach a Header Auth credential to each Webhook node after import.
+- CI fails when a Webhook node has no authentication.
+
 ### Added
 - `retryOnFail` (3 tries, 2s backoff) on all external HTTP Request nodes across every workflow
 - README: per-workflow table documenting webhook path, trigger, routing, and required node/credential types
