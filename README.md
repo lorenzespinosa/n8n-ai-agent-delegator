@@ -4,6 +4,8 @@ A request to draft an email and a request to schedule a meeting can come through
 
 Compare a [sample email request](payloads/command-email-draft.json) with the [routing workflow](workflows/0000-orchestrator.json). **The approval steps do not stop an action.** They only set a status. Implement and test a real approval step before connecting live accounts.
 
+**[Try the offline preview](#preview-review-decisions-offline)** with `node examples/review-decision.mjs`. See why even a 0.94 confidence score still calls for a person. Nothing is sent.
+
 ## Who it is for
 
 n8n builders who want a worked example of one entry workflow routing requests to smaller task workflows, with a confidence score and a human review alert for uncertain results.
@@ -37,6 +39,18 @@ Not implemented, add before use:
 - **Real endpoints.** `api.example.com`, the search API host, the Slack `PLACEHOLDER` URL and `SPREADSHEET_ID` must be replaced.
 - **Error workflow.** There is no error workflow. Failures after the retries stop the run.
 - **Testing.** The files were checked for valid JSON and placeholder values only. They were not imported or run in n8n here.
+
+## Preview review decisions offline
+
+Run both sample responses with Node.js, without installing packages or connecting to n8n:
+
+```bash
+node examples/review-decision.mjs
+```
+
+The research score (0.45) falls below 0.70. The draft (0.94) meets the threshold but still asks for approval (`requires_approval: true`). A non-boolean approval flag also prompts review. The preview ignores case and surrounding spaces when checking the `human_review` route and the `send`, `schedule` and `reschedule` actions.
+
+Pass a response JSON file or `-` for standard input to try another case. The preview uses only the agent's `confidence`: missing scores and anything other than a number from 0 to 1 prompt review. **No review flag is not approval.** The command takes no action, and the templates do not wait for a person.
 
 ## Prerequisites
 
@@ -80,7 +94,9 @@ curl -X POST https://<your-n8n-host>/webhook-test/orchestrator \
 
 ## Running tests
 
-There is no test suite. CI (`.github/workflows/validate-json.yml`) checks on every push and pull request that each JSON file parses, that no file holds an API key, token or instance ID field, and that no workflow is active. The commands in the quick start run the same JSON and active checks locally.
+Run `node --test test/review-decision.test.mjs` for the offline preview. These tests do not run n8n.
+
+CI (`.github/workflows/validate-json.yml`) checks JSON changes for valid syntax, credential or instance ID fields and active workflows. The quick start runs the JSON and active checks locally.
 
 ## Related projects
 
@@ -92,4 +108,4 @@ MIT, see [LICENSE](LICENSE).
 
 ## Implementation and support
 
-[Discuss a similar workflow](https://lorenzespinosa.com/#final-h). Please leave out client names, matter details and confidential information.
+[Discuss a similar workflow](https://lorenzespinosa.com/#contact). Please leave out client names, matter details and confidential information.
